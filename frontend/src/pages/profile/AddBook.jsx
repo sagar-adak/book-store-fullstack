@@ -1,0 +1,139 @@
+import React, { useState } from 'react';
+
+const AddBook = () => {
+  const [form, setForm] = useState({
+    imageUrl: '',
+    title: '',
+    author: '',
+    language: '',
+    price: '',
+    description: '',
+  });
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const token = localStorage.getItem('token');
+      const userId = localStorage.getItem('userId');
+      if (!token || !userId) {
+        alert('Authentication required');
+        return;
+      }
+      const headers = {
+        'Content-Type': 'application/json',
+        id: userId,
+        authorization: `Bearer ${token}`,
+      };
+      const body = {
+        url: form.imageUrl,
+        title: form.title,
+        author: form.author,
+        language: form.language,
+        price: form.price,
+        desc: form.description,
+      };
+      const resp = await fetch('http://localhost:1000/api/v1/add-book', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+      });
+      const data = await resp.json();
+      if (resp.ok) {
+        alert('Book added successfully!');
+        setForm({
+          imageUrl: '',
+          title: '',
+          author: '',
+          language: '',
+          price: '',
+          description: '',
+        });
+        window.dispatchEvent(new Event('booksChanged'));
+      } else {
+        alert(data.message || 'Failed to add book');
+      }
+    } catch (err) {
+      alert('Error adding book');
+      console.error(err);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-zinc-900 py-8">
+      <form
+        className="w-full max-w-xl bg-zinc-800 rounded-lg shadow-lg p-8 flex flex-col gap-6"
+        onSubmit={handleSubmit}
+      >
+        <h2 className="text-2xl font-bold text-white mb-2">Add Book</h2>
+        <input
+          type="text"
+          name="imageUrl"
+          value={form.imageUrl}
+          onChange={handleChange}
+          placeholder="URL of image"
+          className="w-full px-4 py-3 rounded bg-zinc-700 text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          required
+        />
+        <input
+          type="text"
+          name="title"
+          value={form.title}
+          onChange={handleChange}
+          placeholder="Title of book"
+          className="w-full px-4 py-3 rounded bg-zinc-700 text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          required
+        />
+        <input
+          type="text"
+          name="author"
+          value={form.author}
+          onChange={handleChange}
+          placeholder="Author of book"
+          className="w-full px-4 py-3 rounded bg-zinc-700 text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          required
+        />
+        <div className="flex flex-col md:flex-row gap-6">
+          <input
+            type="text"
+            name="language"
+            value={form.language}
+            onChange={handleChange}
+            placeholder="Language"
+            className="w-full px-4 py-3 rounded bg-zinc-700 text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
+          <input
+            type="number"
+            name="price"
+            value={form.price}
+            onChange={handleChange}
+            placeholder="Price"
+            className="w-full px-4 py-3 rounded bg-zinc-700 text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+            min="0"
+          />
+        </div>
+        <textarea
+          name="description"
+          value={form.description}
+          onChange={handleChange}
+          placeholder="Description of book"
+          className="w-full px-4 py-3 rounded bg-zinc-700 text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none min-h-[100px]"
+          required
+        />
+        <button
+          type="submit"
+          className="w-full py-3 rounded bg-blue-600 text-white font-semibold text-lg hover:bg-blue-700 transition"
+        >
+          Add Book
+        </button>
+      </form>
+    </div>
+  );
+};
+
+export default AddBook;
