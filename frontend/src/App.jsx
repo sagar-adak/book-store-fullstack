@@ -56,6 +56,8 @@ const App = () => {
          <Route path="/admin/edit-book/:id" element={<Update />} />
          <Route path="/SignUp" element={<SignUp />} />
           <Route path="/LogIn" element={<LogIn />} />
+          <Route path="/view-book-details/:id" element={<ViewBookDetalis />} />
+          {/* Keep the original misspelled URL working for existing links/bookmarks. */}
           <Route path="/view-book-detalis/:id" element={<ViewBookDetalis />} />
           <Route path="/favourites" element={<FavouritesPage />} />
           <Route path="/cart" element={<CartPage />} />

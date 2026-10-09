@@ -15,19 +15,19 @@ const Settings = () => {
         setLoading(true);
         const token = localStorage.getItem("token");
         const userId = localStorage.getItem("userId");
-        
+
         if (!token || !userId) {
           setError("Authentication required");
           return;
         }
 
-        const headers = { 
-          id: userId, 
-          authorization: `Bearer ${token}` 
+        const headers = {
+          id: userId,
+          authorization: `Bearer ${token}`
         };
-        
+
         const resp = await axios.get("http://localhost:1000/api/v1/get-user-information", { headers });
-        
+
         if (resp.data.data) {
           setUsername(resp.data.data.username || "");
           setEmail(resp.data.data.email || "");
@@ -55,9 +55,9 @@ const Settings = () => {
         return;
       }
 
-      const headers = { 
-        id: userId, 
-        authorization: `Bearer ${token}` 
+      const headers = {
+        id: userId,
+        authorization: `Bearer ${token}`
       };
 
       await axios.put("http://localhost:1000/api/v1/update-address", { address }, { headers });

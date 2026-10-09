@@ -16,8 +16,8 @@ const Navbar = () => {
 
   const authLinks = isLoggedIn
     ? [
-        { title: role === 'admin' ? "Admin Profile" : "Profile", links: "/Profile" },
-      ]
+      { title: role === 'admin' ? "Admin Profile" : "Profile", links: "/Profile" },
+    ]
     : [];
 
   const [MobileNav, setMobileNav] = useState("hidden");
@@ -52,7 +52,7 @@ const Navbar = () => {
   }, []);
 
   return (
-    <> 
+    <>
       <nav className='z-50 relative flex bg-zinc-800 text-white px-8 py-4 items-center justify-between'>
         <Link to={"/"} className='flex items-center'>
           <img className='h-10 me-4'
@@ -63,7 +63,7 @@ const Navbar = () => {
         <div className='nav-links-bookhevan block md:flex items-center gap-4'>
           <div className='hidden md:flex gap-4'>
             {baseLinks.map((item, i) => (
-              <Link 
+              <Link
                 to={item.links}
                 className='hover:text-blue-500 transition-all duration-300'
                 key={i}>
@@ -71,10 +71,10 @@ const Navbar = () => {
               </Link>
             ))}
             {authLinks.map((item, i) => (
-              <Link 
+              <Link
                 to={item.links}
                 className='hover:text-blue-500 transition-all duration-300'
-                key={"auth-"+i}>
+                key={"auth-" + i}>
                 {item.title}
               </Link>
             ))}
@@ -115,7 +115,7 @@ const Navbar = () => {
       {MobileNav === "block" && (
         <div className="bg-zinc-800 h-screen absolute top-0 left-0 w-full z-40 flex flex-col items-center justify-center">
           {baseLinks.concat(authLinks).map((item, i) => (
-            <Link 
+            <Link
               to={item.links}
               onClick={() => setMobileNav("hidden")}
               className='text-white text-4xl mb-8 font-semibold hover:text-blue-500 transition-all duration-300'
@@ -126,11 +126,11 @@ const Navbar = () => {
           ))}
 
           {isLoggedIn && (
-            <button 
+            <button
               onClick={() => {
                 navigate('/cart');
                 setMobileNav("hidden");
-              }} 
+              }}
               className='relative text-white text-4xl mb-8 font-semibold hover:text-blue-500 transition-all duration-300 flex items-center gap-3'
             >
               <FaShoppingCart />
@@ -142,13 +142,13 @@ const Navbar = () => {
 
           {!isLoggedIn && (
             <>
-              <Link 
+              <Link
                 to={"/LogIn"}
                 onClick={() => setMobileNav("hidden")}
                 className='px-8 py-2 mb-8 text-3xl font-semibold border border-blue-500 rounded text-white hover:bg-white hover:text-zinc-800 transition-all duration-300'>
                 LogIn
               </Link>
-              <Link 
+              <Link
                 to={"/SignUp"}
                 onClick={() => setMobileNav("hidden")}
                 className='px-8 py-2 mb-8 text-3xl font-semibold border border-blue-500 rounded hover:bg-blue-500 hover:text-white transition-all duration-300'>

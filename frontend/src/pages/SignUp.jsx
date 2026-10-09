@@ -34,16 +34,21 @@ function SignUp() {
             password: form.password,
           })
           if (loginResp.status === 200) {
+            const { token, id, role } = loginResp.data
+            if (!token || !id) {
+              throw new Error('Login succeeded but the server did not return authentication data. Please log in manually.')
+            }
             localStorage.setItem('token', loginResp.data.token)
-            localStorage.setItem('userId', loginResp.data.id)
-            dispatch(authActions.LogIn())
+            localStorage.setItem('userId', id)
+            localStorage.setItem('role', role || 'user')
+            dispatch(authActions.LogIn({ token, userId: id, role: role || 'user' }))
             navigate('/')
             return
           }
         } catch (loginErr) {
-          // fallback to navigate to login if auto-signin fails
           console.warn('Auto login failed:', loginErr)
-          navigate('/LogIn')
+          const msg = loginErr?.response?.data?.message || loginErr.message || 'Automatic login failed. Please try logging in manually.'
+          setError(`Your account was created, but automatic login failed: ${msg}`)
           return
         }
       }

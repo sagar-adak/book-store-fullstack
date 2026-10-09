@@ -2,11 +2,22 @@ const router = require("express").Router();
 const User = require("../models/user");
 const { authenticateToken } = require("./userAuth");
 
+const findAuthenticatedUser = async (req) => {
+    const username = req.user?.authClaims?.find((claim) => claim.name)?.name;
+    if (!username) return { error: { status: 401, message: "Authentication token does not identify a user" } };
+
+    const user = await User.findOne({ username });
+    if (!user) return { error: { status: 404, message: "Authenticated user was not found" } };
+    return { user };
+};
+
 //put book to cart
 router.put("/add-to-cart", authenticateToken, async (req, res) => {
     try {
-        const { bookid, id } = req.headers;
-        const userData = await User.findById(id);
+        const { bookid } = req.headers;
+        const result = await findAuthenticatedUser(req);
+        if (result.error) return res.status(result.error.status).json({ message: result.error.message });
+        const userData = result.user;
         const isBookincart = userData.cart.includes(bookid);
         if(isBookincart) {
             return res.json({
@@ -14,7 +25,7 @@ router.put("/add-to-cart", authenticateToken, async (req, res) => {
                 message: "Book is allredy in cart",
             });
         }
-        await User.findByIdAndUpdate(id,{
+        await User.findByIdAndUpdate(userData._id,{
             $push: { cart: bookid},
         });
 
@@ -32,9 +43,10 @@ router.put("/add-to-cart", authenticateToken, async (req, res) => {
 router.put("/remove-from-cart/:bookid", authenticateToken, async (req, res) => {
     try {
         const { bookid } = req.params;
-        const { id } = req.headers;
-       
-        await User.findByIdAndUpdate(id,{
+        const result = await findAuthenticatedUser(req);
+        if (result.error) return res.status(result.error.status).json({ message: result.error.message });
+
+        await User.findByIdAndUpdate(result.user._id,{
             $pull: { cart: bookid},
         });
 
@@ -51,9 +63,11 @@ router.put("/remove-from-cart/:bookid", authenticateToken, async (req, res) => {
 // get cart of paticular user
 router.put("/get-user-cart", authenticateToken, async (req, res) => {
     try {
-        const { id } = req.headers;
-        const userData = await User.findById(id).populate("cart");
-      const cart = userData.cart.reverse();
+        const result = await findAuthenticatedUser(req);
+        if (result.error) return res.status(result.error.status).json({ message: result.error.message });
+
+        const userData = await User.findById(result.user._id).populate("cart");
+        const cart = userData.cart.reverse();
 
         return res.json({
             status: "Success",

@@ -15,9 +15,8 @@ const Cart = () => {
     try {
       setLoading(true)
       const token = localStorage.getItem('token')
-      const userId = localStorage.getItem('userId')
-      if (!token || !userId) throw new Error('Authentication required')
-      const headers = { id: userId, authorization: `Bearer ${token}` }
+      if (!token) throw new Error('Authentication required')
+      const headers = { authorization: `Bearer ${token}` }
       const resp = await axios.put('http://localhost:1000/api/v1/get-user-cart', null, { headers })
       setBooks(resp.data.message || resp.data || [])
       setError(null)
@@ -43,10 +42,9 @@ const Cart = () => {
     if (!confirm('Remove this book from cart?')) return
     try {
       const token = localStorage.getItem('token')
-      const userId = localStorage.getItem('userId')
-      if (!token || !userId) throw new Error('Authentication required')
-      const headers = { id: userId, authorization: `Bearer ${token}` }
-      const resp = await axios.put(`http://localhost:1000/api/v1/remove-from-cart/${bookId}`, null, { headers })
+      if (!token) throw new Error('Authentication required')
+      const headers = { authorization: `Bearer ${token}` }
+      const resp = await axios.put( `http://localhost:1000/api/v1/remove-from-cart/${bookId}`, null, { headers })
       console.log('Removed from cart:', resp.data)
       // Refresh the list
       await fetchCart()
@@ -70,9 +68,8 @@ const Cart = () => {
     try {
       setPlacing(true)
       const token = localStorage.getItem('token')
-      const userId = localStorage.getItem('userId')
-      if (!token || !userId) throw new Error('Authentication required')
-      const headers = { id: userId, authorization: `Bearer ${token}` }
+      if (!token) throw new Error('Authentication required')
+      const headers = { authorization: `Bearer ${token}` }
       const resp = await axios.post('http://localhost:1000/api/v1/place-order', null, { headers })
       console.log('Order placed:', resp.data)
       

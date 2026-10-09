@@ -20,6 +20,6 @@ app.use("/api/v1", Favourites);
 app.use("/api/v1", Cart);
 app.use("/api/v1", Order);
 //creating Port
-app.listen(process.env.PORT,()=>{
+app.listen(process.env.PORT, () => {
     console.log(`The app is running on http://localhost:${PORT}`);
- });
+});

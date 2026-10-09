@@ -3,29 +3,7 @@ import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
 
 // Utility: truncate text to approx `n` characters with ellipsis
-const truncate = (str, n = 60) => str?.length > n ? str.slice(0, n - 1) + '…' : str
-
-// Sample data to display if backend is not available or for previews
-const sampleOrders = [
-  {
-    _id: 'ord_1',
-    book: { title: 'Deep Work', description: 'Rules for focused success in a distracted world — powerful strategies for focused work and productivity.', price: 499 },
-    status: 'Order Placed',
-    mode: 'COD'
-  },
-  {
-    _id: 'ord_2',
-    book: { title: 'Eloquent JavaScript', description: 'A Modern Introduction to Programming — comprehensive and approachable book about JavaScript.', price: 799 },
-    status: 'Shipped',
-    mode: 'Online'
-  },
-  {
-    _id: 'ord_3',
-    book: { title: 'Clean Code', description: 'A Handbook of Agile Software Craftsmanship — timeless practices for writing clean code and maintaining quality.', price: 899 },
-    status: 'Delivered',
-    mode: 'Online'
-  }
-]
+const truncate = (str, n = 60) => str?.length > n ? str.slice(0, n - 1) + '...' : str
 
 const Orders = ({ orders: propOrders } = {}) => {
   const navigate = useNavigate()
@@ -41,19 +19,14 @@ const Orders = ({ orders: propOrders } = {}) => {
       try {
         setLoading(true)
         const token = localStorage.getItem('token')
-        const userId = localStorage.getItem('userId')
-        if (!token || !userId) {
-          // fallback to sample data for unauthenticated preview
-          setOrders(sampleOrders)
-          return
-        }
-        const headers = { id: userId, authorization: `Bearer ${token}` }
+        if (!token) throw new Error('Authentication required')
+        const headers = { authorization: `Bearer ${token}` }
         const resp = await axios.get('http://localhost:1000/api/v1/get-order-history', { headers })
         setOrders(resp.data.data || [])
       } catch (err) {
         console.error('Failed to load orders', err)
         setError(err.response?.data?.message || err.message)
-        setOrders(sampleOrders)
+        setOrders([])
       } finally {
         setLoading(false)
       }
@@ -62,7 +35,7 @@ const Orders = ({ orders: propOrders } = {}) => {
     fetchOrders()
   }, [propOrders])
 
-  if (loading) return <div className="p-6 bg-zinc-800 rounded-lg text-white">Loading orders…</div>
+  if (loading) return <div className="p-6 bg-zinc-800 rounded-lg text-white">Loading orders...</div>
   if (error) return <div className="p-6 bg-zinc-800 rounded-lg text-red-400">Error: {String(error)}</div>
 
   return (
@@ -71,6 +44,9 @@ const Orders = ({ orders: propOrders } = {}) => {
 
       {/* Desktop / wide screens: table */}
       <div className="hidden md:block bg-zinc-800 rounded-lg overflow-x-auto">
+        {orders.length === 0 ? (
+          <p className="p-6 text-zinc-400">No orders yet.</p>
+        ) : (
         <table className="w-full" role="table" aria-label="Order history table">
           <thead>
             <tr className="text-left text-zinc-400 border-b border-zinc-700 bg-zinc-900">
@@ -99,7 +75,7 @@ const Orders = ({ orders: propOrders } = {}) => {
                 </td>
                 <td className="px-3 sm:px-4 py-4 align-top text-zinc-300 text-sm">
                   <div className="max-w-[48ch] overflow-hidden whitespace-nowrap text-ellipsis truncate">
-                    {o.book?.description || '-'}
+                    {o.book?.desc || '-'}
                   </div>
                 </td>
                 <td className="px-3 sm:px-4 py-4 align-top text-zinc-200 text-sm font-medium">₹ {o.book?.price ?? '-'}</td>
@@ -118,11 +94,12 @@ const Orders = ({ orders: propOrders } = {}) => {
             ))}
           </tbody>
         </table>
+        )}
       </div>
 
       {/* Mobile: stacked cards */}
       <div className="md:hidden space-y-3">
-        {orders.map((o, i) => (
+        {orders.length === 0 ? <p className="text-zinc-400">No orders yet.</p> : orders.map((o, i) => (
           <article key={o._id} className="bg-zinc-800 rounded-lg p-3 sm:p-4 hover:bg-zinc-700 transition-colors" aria-labelledby={`order-${o._id}`}>
             <div className="flex justify-between items-start mb-3 gap-2">
               <h2 id={`order-${o._id}`} className="text-base sm:text-lg font-semibold text-white flex-1">
@@ -136,7 +113,7 @@ const Orders = ({ orders: propOrders } = {}) => {
               </h2>
               <div className="text-zinc-300 text-sm font-medium whitespace-nowrap">₹ {o.book?.price ?? '-'}</div>
             </div>
-            <p className="text-zinc-300 text-xs sm:text-sm mb-3 line-clamp-2">{o.book?.description || '-'}</p>
+            <p className="text-zinc-300 text-xs sm:text-sm mb-3 line-clamp-2">{o.book?.desc || '-'}</p>
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
               <button
                 role="button"

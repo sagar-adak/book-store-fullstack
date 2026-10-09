@@ -14,9 +14,8 @@ const Favourites = () => {
     try {
       setLoading(true)
       const token = localStorage.getItem('token')
-      const userId = localStorage.getItem('userId')
-      if (!token || !userId) throw new Error('Authentication required')
-      const headers = { id: userId, authorization: `Bearer ${token}` }
+      if (!token) throw new Error('Authentication required')
+      const headers = { authorization: `Bearer ${token}` }
       const resp = await axios.get('http://localhost:1000/api/v1/get-Favourites-Book', { headers })
       setBooks(resp.data.data || resp.data)
     } catch (err) {
@@ -29,7 +28,7 @@ const Favourites = () => {
 
   useEffect(() => {
     fetchFavourites()
-    
+
     // Listen for favourites changes and refresh
     const handler = () => fetchFavourites()
     window.addEventListener('favouritesChanged', handler)
@@ -41,9 +40,8 @@ const Favourites = () => {
     if (!confirm('Remove this book from favourites?')) return
     try {
       const token = localStorage.getItem('token')
-      const userId = localStorage.getItem('userId')
-      if (!token || !userId) throw new Error('Authentication required')
-      const headers = { id: userId, authorization: `Bearer ${token}`, bookid: bookId }
+      if (!token) throw new Error('Authentication required')
+      const headers = { authorization: `Bearer ${token}`, bookid: bookId }
       const resp = await axios.put('http://localhost:1000/api/v1/remove-book-to-favourites', null, { headers })
       console.log('Removed from favourites:', resp.data)
       // Optimistic update: remove from local state immediately

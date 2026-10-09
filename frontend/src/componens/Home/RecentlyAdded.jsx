@@ -5,10 +5,17 @@ import Loader from '../Loader/Loader'
 
 const RecentlyAdded = () => {
   const [Data, setData] = useState([])
+  const [error, setError] = useState('')
   useEffect(() => {
     const fetch = async () => {
-      const response = await axios.get("http://localhost:1000/api/v1/get-all-books");
-      setData(response.data.data);
+      try {
+        const response = await axios.get("http://localhost:1000/api/v1/get-recently-books");
+        setData(response.data.data);
+        setError('')
+      } catch (err) {
+        console.error('Failed to load recently added books:', err)
+        setError(err.response?.data?.message || err.message || 'Could not load recently added books')
+      }
     };
     fetch();
     window.addEventListener('booksChanged', fetch);
@@ -17,6 +24,7 @@ const RecentlyAdded = () => {
   return (
     <div className='mt-8 px-4'>
       <h4 className='text-3xl text-yellow-100'>Recently Added books</h4>
+      {error && <div className='my-4 text-red-400'>Could not load recently added books: {error}</div>}
       {!Data && <div className='flex items-center justify-center my-8'> 
         <Loader />{" "}
          </div>} 

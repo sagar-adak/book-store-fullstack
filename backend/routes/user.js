@@ -18,14 +18,14 @@ router.post("/Sing-up", async (req, res) => {
         }
 
         //check username already exists?
-        const existingUsername = await User.findOne({ username: username});
+        const existingUsername = await User.findOne({ username: username });
         if (existingUsername) {
             return res.status(400)
                 .json({ message: "Username alredy exists " });
         }
 
         //check email already exists?
-        const existingEmail = await User.findOne({ email: email});
+        const existingEmail = await User.findOne({ email: email });
         if (existingEmail) {
             return res.status(400)
                 .json({ message: "Email alredy exists " });
@@ -66,17 +66,18 @@ router.post("/Sing-in", async (req, res) => {
         // bcrypt compare without callback
         const isMatch = await bcrypt.compare(password, existingUser.password);
         if (isMatch) {
-            const authClaims = [ {name:existingUser.username},
-                {role: existingUser.role}
+            const authClaims = [{ name: existingUser.username },
+            { role: existingUser.role }
             ];
-            const token = jwt.sign({authClaims},"bookStore123",{ expiresIn:"30d",})
-           return res.status(200).json({ id: existingUser.id,
-             role: existingUser.role,
-              token: token,
-             });
+            const token = jwt.sign({ authClaims }, "bookStore123", { expiresIn: "30d", })
+            return res.status(200).json({
+                id: existingUser.id,
+                role: existingUser.role,
+                token: token,
+            });
         }
 
-         return res.status(400).json({ message: "Invalid credentials" }); 
+        return res.status(400).json({ message: "Invalid credentials" });
 
     } catch (error) {
         console.error(error);
@@ -89,14 +90,14 @@ router.post("/Sing-in", async (req, res) => {
 //get-user-information
 router.get("/get-user-information", authenticateToken, async (req, res) => {
     try {
-        // headers se id nikalna
-        const id = req.headers["id"];  // ya req.get("id")
-
-        if (!id) {
-            return res.status(400).json({ message: "User ID is required in headers" });
+        // Resolve the account from the verified token instead of trusting a
+        // separate user ID header that may be stale or belong to another login.
+        const username = req.user.authClaims?.find((claim) => claim.name)?.name;
+        if (!username) {
+            return res.status(401).json({ message: "Authentication token does not identify a user" });
         }
 
-        const data = await User.findById(id).select("-password"); // password hide kardo
+        const data = await User.findOne({ username }).select("-password");
 
         if (!data) {
             return res.status(404).json({ message: "User not found" });

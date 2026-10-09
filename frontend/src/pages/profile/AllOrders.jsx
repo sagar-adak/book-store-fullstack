@@ -133,14 +133,14 @@ const AllOrders = () => {
                         ))}
                       </select>
                       {order.status !== (statusUpdates[order._id] ?? order.status ?? statusOptions[0]) && (
-                      <button
-                        className='bg-green-600 hover:bg-green-700 text-white rounded p-2 flex items-center justify-center transition disabled:opacity-50'
-                        onClick={() => handleStatusUpdate(order._id)}
-                        disabled={updating[order._id]}
-                        title='Confirm update'
-                      >
-                        <FaCheck />
-                      </button>
+                        <button
+                          className='bg-green-600 hover:bg-green-700 text-white rounded p-2 flex items-center justify-center transition disabled:opacity-50'
+                          onClick={() => handleStatusUpdate(order._id)}
+                          disabled={updating[order._id]}
+                          title='Confirm update'
+                        >
+                          <FaCheck />
+                        </button>
                       )}
                       <span className={`ml-2 font-semibold ${getStatusColor(statusUpdates[order._id] ?? order.status ?? statusOptions[0])}`}>
                         {statusUpdates[order._id] ?? order.status ?? statusOptions[0]}
@@ -151,7 +151,7 @@ const AllOrders = () => {
                     </div>
                   </td>
                   <td className='py-3 px-4 text-sm text-white'>
-                    {order.user?.username ||  'N/A'}
+                    {order.user?.username || 'N/A'}
                   </td>
                 </tr>
               ))}

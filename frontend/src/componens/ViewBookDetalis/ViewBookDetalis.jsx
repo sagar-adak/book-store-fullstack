@@ -7,6 +7,27 @@ import { FaHeart, FaShoppingCart, FaEdit } from "react-icons/fa";
 import { MdOutlineDelete } from "react-icons/md";
 import { useSelector } from 'react-redux';
 
+const API_URL = import.meta.env.VITE_API_URL || (
+  import.meta.env.DEV
+    ? 'http://localhost:1000/api/v1'
+    : 'https://book-store-fullstack-33gu.onrender.com/api/v1'
+);
+
+const getBookImageSrc = (url) => {
+  if (!url) return '';
+  try {
+    const imageUrl = new URL(url, window.location.origin);
+    // The stored development URL points to this frontend's public folder.
+    // Use its path so the same public asset also works from a deployed frontend.
+    if (imageUrl.hostname === 'localhost' && imageUrl.port === '5173') {
+      return `${imageUrl.pathname}${imageUrl.search}`;
+    }
+  } catch {
+    return url;
+  }
+  return url;
+};
+
 const ViewBookDetalis = () => {
     const {id} = useParams();
     const navigate = useNavigate();
@@ -26,7 +47,7 @@ const ViewBookDetalis = () => {
           return;
         }
         const headers = { id: userId, authorization: `Bearer ${token}`, bookid: id };
-        const resp = await axios.put('http://localhost:1000/api/v1/add-book-to-favourites', {}, { headers });
+        const resp = await axios.put(`${API_URL}/add-book-to-favourites`, {}, { headers });
         console.log('Added to favourites:', resp.data);
         alert(resp.data.message || 'Added to favourites');
         window.dispatchEvent(new Event('favouritesChanged'));
@@ -48,7 +69,7 @@ const ViewBookDetalis = () => {
           return;
         }
         const headers = { id: userId, authorization: `Bearer ${token}`, bookid: id };
-        const resp = await axios.put('http://localhost:1000/api/v1/add-to-cart', {}, { headers });
+        const resp = await axios.put(`${API_URL}/add-to-cart`, {}, { headers });
         console.log('Added to cart:', resp.data);
         alert(resp.data.message || 'Added to cart');
         window.dispatchEvent(new Event('cartChanged'));
@@ -79,7 +100,7 @@ const ViewBookDetalis = () => {
         }
 
         const headers = { id: userId, authorization: `Bearer ${token}` };
-        const resp = await axios.delete(`http://localhost:1000/api/v1/delete-book/${id}`, { headers });
+        const resp = await axios.delete(`${API_URL}/delete-book/${id}`, { headers });
         console.log('Book deleted:', resp.data);
         alert(resp.data.message || 'Book deleted successfully');
         window.dispatchEvent(new Event('booksChanged'));
@@ -94,11 +115,11 @@ const ViewBookDetalis = () => {
       const fetchData = async () => {
         try {
           setLoading(true);
-          const response = await axios.get(`http://localhost:1000/api/v1/get-book-by-id/${id}`);
-          console.log('Book data:', response.data.data);
-          setData(response.data.data);
+          const response = await axios.get(`${API_URL}/get-book-by-id/${id}`);
+          setData(response.data.data ?? null);
         } catch (error) {
           console.error("Error fetching books:", error);
+          setData(null);
         } finally {
           setLoading(false);
         }
@@ -121,7 +142,7 @@ const ViewBookDetalis = () => {
             <div className='bg-zinc-800 rounded p-4 w-full lg:w-3/6 min-h-[300px] lg:min-h-[88vh] flex flex-col items-center justify-center'>
               {Data?.url ? (
                 <img 
-                  src={Data.url} 
+                  src={getBookImageSrc(Data.url)}
                   alt={Data.title || 'Book cover'} 
                   className='max-h-[300px] sm:max-h-[400px] lg:max-h-[70vh] w-auto object-contain' 
                 />
@@ -161,7 +182,7 @@ const ViewBookDetalis = () => {
             </div>
           </div>
         </div>}
-    {!Data && <div className='h-screen bg-zinc-900 flex items-center justify-center'><Loader/>{""} 
+    {!Data && <div className='h-screen bg-zinc-900 flex items-center justify-center text-zinc-300'>Book not found or could not be loaded.
     </div> }
     </>
   )

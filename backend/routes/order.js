@@ -1,5 +1,6 @@
 const router = require("express").Router();
 const { json } = require("express");
+const mongoose = require("mongoose");
 const Book = require("../models/book")
 const Order = require("../models/order");
 const User = require("../models/user");
@@ -8,27 +9,41 @@ const { authenticateToken } = require("./userAuth");
 
 //place order
 router.post("/place-order", authenticateToken, async (req,res) => {
+    let session;
     try {
-        const { id } = req.headers;
-        // Load user's cart from DB (frontend does not send cart in body)
-        const user = await User.findById(id);
-        if (!user) return res.status(404).json({ message: 'User not found' });
-        const cart = user.cart || [];
-        if (!Array.isArray(cart) || cart.length === 0) {
-            return res.status(400).json({ message: 'Cart is empty' });
+        const username = req.user?.authClaims?.find((claim) => claim.name)?.name;
+        if (!username) {
+            return res.status(401).json({ message: "Authentication token does not identify a user" });
         }
 
-        const createdOrderIds = [];
-        for (const bookId of cart) {
-            const newOrder = new Order({ user: id, book: bookId });
-            const orderDataFromDb = await newOrder.save();
-            createdOrderIds.push(orderDataFromDb._id);
-        }
+        session = await mongoose.startSession();
+        let createdOrderIds = [];
 
-        // Save all order ids to user.orders and clear the cart
-        await User.findByIdAndUpdate(id, {
-            $push: { orders: { $each: createdOrderIds } },
-            $set: { cart: [] },
+        await session.withTransaction(async () => {
+            createdOrderIds = [];
+            const user = await User.findOne({ username }).session(session);
+            if (!user) {
+                const error = new Error("Authenticated user was not found");
+                error.status = 404;
+                throw error;
+            }
+
+            const cart = user.cart || [];
+            if (cart.length === 0) {
+                const error = new Error("Cart is empty");
+                error.status = 400;
+                throw error;
+            }
+
+            const orders = await Order.create(
+                cart.map((bookId) => ({ user: user._id, book: bookId })),
+                { session }
+            );
+            createdOrderIds = orders.map((order) => order._id);
+
+            user.orders.push(...createdOrderIds);
+            user.cart = [];
+            await user.save({ session });
         });
 
         return res.json({
@@ -37,29 +52,39 @@ router.post("/place-order", authenticateToken, async (req,res) => {
             orders: createdOrderIds,
         });
     } catch (error) {
-        console.log(error);
-        res.status(500).json({ message: "An error occurred" });
+        console.error("Failed to place order:", error.message);
+        return res.status(error.status || 500).json({
+            message: error.status ? error.message : "Unable to place order",
+        });
+    } finally {
+        if (session) await session.endSession();
     }
 });
 
 // get order history of paticular user
 router.get("/get-order-history", authenticateToken, async (req,res) => {
 try {
-    const { id } = req.headers;
-    const userData = await User.findById(id).populate({
-        path: "orders",
-        populate: { path: "book"},
-    });
+    const username = req.user?.authClaims?.find((claim) => claim.name)?.name;
+    if (!username) {
+        return res.status(401).json({ message: "Authentication token does not identify a user" });
+    }
 
-    const orderData = userData.orders.reverse();
+    const user = await User.findOne({ username }).select("_id");
+    if (!user) {
+        return res.status(404).json({ message: "Authenticated user was not found" });
+    }
+
+    const orderData = await Order.find({ user: user._id })
+        .populate("book")
+        .sort({ createdAt: -1 });
     return res.json({
         status: "Success",
         data: orderData,
     });
     
 } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: "An error occurred" });
+    console.error("Failed to load order history:", error.message);
+    res.status(500).json({ message: "Unable to load order history" });
 }
 });
 

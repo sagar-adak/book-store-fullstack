@@ -13,18 +13,11 @@ const Profile = () => {
     const fetchUserInfo = async () => {
       try {
         const token = localStorage.getItem('token');
-        const userId = localStorage.getItem('userId'); // correct key
-
-        if (!userId) {
-          throw new Error('User ID not found in localStorage');
-        }
-
         if (!token) {
           throw new Error('Authentication token not found in localStorage');
         }
 
         const headers = {
-          id: userId,
           authorization: `Bearer ${token}` // backend expects lowercase 'authorization'
         };
 
@@ -33,7 +26,7 @@ const Profile = () => {
         setUserInfo(response.data)
       } catch (err) {
         console.error('❌ Error fetching user info:', err.response?.data || err.message);
-        setError(err.response?.data || err.message)
+        setError(err.response?.data?.message || err.message || 'Could not load profile information')
       } finally {
         setLoading(false)
       }
