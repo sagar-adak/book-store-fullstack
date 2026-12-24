@@ -10,7 +10,7 @@ import { useSelector } from 'react-redux';
 const API_URL = import.meta.env.VITE_API_URL || (
   import.meta.env.DEV
     ? 'https://book-store-fullstack-1-0vro.onrender.com/api/v1'
-    : 'https://book-store-fullstack-1-0vro.onrender.com/api/v1'
+    : 'https://book-store-fullstack-33gu.onrender.com/api/v1'
 );
 
 const getBookImageSrc = (url) => {
