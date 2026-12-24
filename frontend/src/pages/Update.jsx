@@ -20,7 +20,7 @@ const Update = () => {
     const fetchBook = async () => {
       try {
         setLoading(true);
-        const resp = await axios.get(`http://localhost:1000/api/v1/get-book-by-id/${id}`);
+        const resp = await axios.get(`https://book-store-fullstack-1-0vro.onrender.com/api/v1/get-book-by-id/${id}`);
         const book = resp.data.data;
         setForm({
           imageUrl: book.url || '',
@@ -66,7 +66,7 @@ const Update = () => {
         price: form.price,
         desc: form.description,
       };
-      const resp = await fetch('http://localhost:1000/api/v1/update-book', {
+      const resp = await fetch('https://book-store-fullstack-1-0vro.onrender.com/api/v1/update-book', {
         method: 'PUT',
         headers,
         body: JSON.stringify(body),

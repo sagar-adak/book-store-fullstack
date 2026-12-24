@@ -21,7 +21,7 @@ const Profile = () => {
           authorization: `Bearer ${token}` // backend expects lowercase 'authorization'
         };
 
-        const response = await axios.get('http://localhost:1000/api/v1/get-user-information', { headers });
+        const response = await axios.get('https://book-store-fullstack-1-0vro.onrender.com/api/v1/get-user-information', { headers });
         console.log('✅ User info:', response.data);
         setUserInfo(response.data)
       } catch (err) {

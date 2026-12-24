@@ -21,7 +21,7 @@ const Orders = ({ orders: propOrders } = {}) => {
         const token = localStorage.getItem('token')
         if (!token) throw new Error('Authentication required')
         const headers = { authorization: `Bearer ${token}` }
-        const resp = await axios.get('http://localhost:1000/api/v1/get-order-history', { headers })
+        const resp = await axios.get('https://book-store-fullstack-1-0vro.onrender.com/api/v1/get-order-history', { headers })
         setOrders(resp.data.data || [])
       } catch (err) {
         console.error('Failed to load orders', err)

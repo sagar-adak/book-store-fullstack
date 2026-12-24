@@ -9,7 +9,7 @@ const AllBook = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get("http://localhost:1000/api/v1/get-all-books")
+        const response = await axios.get("https://book-store-fullstack-1-0vro.onrender.com/api/v1/get-all-books")
         setData(response.data.data)
       } catch (error) {
         console.error("Error fetching books:", error)

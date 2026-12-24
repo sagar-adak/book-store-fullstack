@@ -9,7 +9,7 @@ const RecentlyAdded = () => {
   useEffect(() => {
     const fetch = async () => {
       try {
-        const response = await axios.get("http://localhost:1000/api/v1/get-recently-books");
+        const response = await axios.get("https://book-store-fullstack-1-0vro.onrender.com/api/v1/get-recently-books");
         setData(response.data.data);
         setError('')
       } catch (err) {

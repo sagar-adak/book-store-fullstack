@@ -16,7 +16,7 @@ const Favourites = () => {
       const token = localStorage.getItem('token')
       if (!token) throw new Error('Authentication required')
       const headers = { authorization: `Bearer ${token}` }
-      const resp = await axios.get('http://localhost:1000/api/v1/get-Favourites-Book', { headers })
+      const resp = await axios.get('https://book-store-fullstack-1-0vro.onrender.com/api/v1/get-Favourites-Book', { headers })
       setBooks(resp.data.data || resp.data)
     } catch (err) {
       console.error(err)
@@ -42,7 +42,7 @@ const Favourites = () => {
       const token = localStorage.getItem('token')
       if (!token) throw new Error('Authentication required')
       const headers = { authorization: `Bearer ${token}`, bookid: bookId }
-      const resp = await axios.put('http://localhost:1000/api/v1/remove-book-to-favourites', null, { headers })
+      const resp = await axios.put('https://book-store-fullstack-1-0vro.onrender.com/api/v1/remove-book-to-favourites', null, { headers })
       console.log('Removed from favourites:', resp.data)
       // Optimistic update: remove from local state immediately
       setBooks(books.filter(b => b._id !== bookId))

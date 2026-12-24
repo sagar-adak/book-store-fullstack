@@ -36,7 +36,7 @@ const AddBook = () => {
         price: form.price,
         desc: form.description,
       };
-      const resp = await fetch('http://localhost:1000/api/v1/add-book', {
+      const resp = await fetch('https://book-store-fullstack-1-0vro.onrender.com/api/v1/add-book', {
         method: 'POST',
         headers,
         body: JSON.stringify(body),

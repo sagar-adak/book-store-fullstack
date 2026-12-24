@@ -32,7 +32,7 @@ const Navbar = () => {
         return;
       }
       const headers = { id: userId, authorization: `Bearer ${token}` };
-      const resp = await axios.put('http://localhost:1000/api/v1/get-user-cart', null, { headers });
+      const resp = await axios.put('https://book-store-fullstack-1-0vro.onrender.com/api/v1/get-user-cart', null, { headers });
       const books = resp.data.message || resp.data || [];
       setCartCount(Array.isArray(books) ? books.length : 0);
       console.log('Cart count updated:', books.length);

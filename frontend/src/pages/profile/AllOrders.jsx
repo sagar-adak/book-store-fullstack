@@ -40,7 +40,7 @@ const AllOrders = () => {
           id: userId,
           authorization: `Bearer ${token}`,
         };
-        const resp = await axios.get('http://localhost:1000/api/v1/get-all-orders', { headers });
+        const resp = await axios.get('https://book-store-fullstack-1-0vro.onrender.com/api/v1/get-all-orders', { headers });
         setOrders(resp.data.message || resp.data.data || []);
       } catch (err) {
         setError(err.response?.data?.message || err.message);
@@ -66,7 +66,7 @@ const AllOrders = () => {
         orderid: orderId,
       };
       const status = statusUpdates[orderId];
-      await axios.put(`http://localhost:1000/api/v1/update-order-status/${orderId}`, { status }, { headers });
+      await axios.put(`https://book-store-fullstack-1-0vro.onrender.com/api/v1/update-order-status/${orderId}`, { status }, { headers });
       setOrders((prev) =>
         prev.map((order) =>
           order._id === orderId ? { ...order, status } : order

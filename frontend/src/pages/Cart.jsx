@@ -17,7 +17,7 @@ const Cart = () => {
       const token = localStorage.getItem('token')
       if (!token) throw new Error('Authentication required')
       const headers = { authorization: `Bearer ${token}` }
-      const resp = await axios.put('http://localhost:1000/api/v1/get-user-cart', null, { headers })
+      const resp = await axios.put('https://book-store-fullstack-1-0vro.onrender.com/api/v1/get-user-cart', null, { headers })
       setBooks(resp.data.message || resp.data || [])
       setError(null)
     } catch (err) {
@@ -44,7 +44,7 @@ const Cart = () => {
       const token = localStorage.getItem('token')
       if (!token) throw new Error('Authentication required')
       const headers = { authorization: `Bearer ${token}` }
-      const resp = await axios.put( `http://localhost:1000/api/v1/remove-from-cart/${bookId}`, null, { headers })
+      const resp = await axios.put( `https://book-store-fullstack-1-0vro.onrender.com/api/v1/remove-from-cart/${bookId}`, null, { headers })
       console.log('Removed from cart:', resp.data)
       // Refresh the list
       await fetchCart()
@@ -70,7 +70,7 @@ const Cart = () => {
       const token = localStorage.getItem('token')
       if (!token) throw new Error('Authentication required')
       const headers = { authorization: `Bearer ${token}` }
-      const resp = await axios.post('http://localhost:1000/api/v1/place-order', null, { headers })
+      const resp = await axios.post('https://book-store-fullstack-1-0vro.onrender.com/api/v1/place-order', null, { headers })
       console.log('Order placed:', resp.data)
       
       // Show success message

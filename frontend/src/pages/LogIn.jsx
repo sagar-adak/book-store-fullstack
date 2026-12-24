@@ -25,7 +25,7 @@ const LogIn = () => {
 
     try {
       setLoading(true)
-      const resp = await axios.post('http://localhost:1000/api/v1/Sing-in', form)
+      const resp = await axios.post('https://book-store-fullstack-1-0vro.onrender.com/api/v1/Sing-in', form)
       if (resp.status === 200) {
         // Store token, userId, and role from backend response
         localStorage.setItem('token', resp.data.token)

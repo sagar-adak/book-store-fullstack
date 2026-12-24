@@ -26,7 +26,7 @@ const Settings = () => {
           authorization: `Bearer ${token}`
         };
 
-        const resp = await axios.get("http://localhost:1000/api/v1/get-user-information", { headers });
+        const resp = await axios.get("https://book-store-fullstack-1-0vro.onrender.com/api/v1/get-user-information", { headers });
 
         if (resp.data.data) {
           setUsername(resp.data.data.username || "");
@@ -60,7 +60,7 @@ const Settings = () => {
         authorization: `Bearer ${token}`
       };
 
-      await axios.put("http://localhost:1000/api/v1/update-address", { address }, { headers });
+      await axios.put("https://book-store-fullstack-1-0vro.onrender.com/api/v1/update-address", { address }, { headers });
       alert("Address updated successfully!");
     } catch (err) {
       console.error("Error updating address:", err);
