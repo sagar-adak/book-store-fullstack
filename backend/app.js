@@ -23,3 +23,7 @@ app.use("/api/v1", Order);
 app.listen(process.env.PORT, () => {
     console.log(`The app is running on http://localhost:${PORT}`);
 });
+
+app.get("/", (req, res) => {
+  res.send("Book Store Backend is running successfully!");
+});
