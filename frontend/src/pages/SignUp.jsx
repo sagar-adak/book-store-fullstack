@@ -25,11 +25,11 @@ function SignUp() {
 
     try {
       setLoading(true)
-      const resp = await axios.post('http://localhost:1000/api/v1/Sing-up', form)
+      const resp = await axios.post("https://book-store-fullstack-1-0vro.onrender.com/api/v1/Sing-up", form)
       if (resp.status === 200) {
         // on success, attempt to sign in automatically
         try {
-          const loginResp = await axios.post('http://localhost:1000/api/v1/Sing-in', {
+          const loginResp = await axios.post("https://book-store-fullstack-1-0vro.onrender.com/api/v1/Sing-in", {
             username: form.username,
             password: form.password,
           })
