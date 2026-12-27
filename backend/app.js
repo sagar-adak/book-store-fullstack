@@ -9,6 +9,7 @@ const Book = require("./routes/book");
 const Favourites = require("./routes/favourites");
 const Cart = require("./routes/cart");
 const Order = require("./routes/order");
+const ai = require("./routes/ai");
 PORT = process.env.PORT
 
 app.use(cors());
@@ -19,6 +20,7 @@ app.use("/api/v1", Book);
 app.use("/api/v1", Favourites);
 app.use("/api/v1", Cart);
 app.use("/api/v1", Order);
+app.use("/api/ai", ai);
 //creating Port
 app.listen(process.env.PORT, () => {
     console.log(`The app is running on http://localhost:${PORT}`);
