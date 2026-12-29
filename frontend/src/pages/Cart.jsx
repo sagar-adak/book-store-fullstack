@@ -8,6 +8,10 @@ const Cart = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [placing, setPlacing] = useState(false)
+
+  // Razorpay payment state
+  const [paying, setPaying] = useState(false)
+
   const navigate = useNavigate()
 
   // Extracted fetch function so we can call it from handlers and listeners
@@ -44,10 +48,12 @@ const Cart = () => {
       const token = localStorage.getItem('token')
       if (!token) throw new Error('Authentication required')
       const headers = { authorization: `Bearer ${token}` }
-      const resp = await axios.put( `https://book-store-fullstack-1-0vro.onrender.com/api/v1/remove-from-cart/${bookId}`, null, { headers })
+      const resp = await axios.put(`https://book-store-fullstack-1-0vro.onrender.com/api/v1/remove-from-cart/${bookId}`, null, { headers })
       console.log('Removed from cart:', resp.data)
+
       // Refresh the list
       await fetchCart()
+
       // Notify other parts of the app
       window.dispatchEvent(new Event('cartChanged'))
     } catch (err) {
@@ -56,32 +62,38 @@ const Cart = () => {
     }
   }
 
-  // Place order
+  // Place order - COD
   const handlePlaceOrder = async () => {
     if (books.length === 0) {
       alert('Your cart is empty!')
       return
     }
-    
+
     if (!confirm('Place your order?')) return
-    
+
     try {
       setPlacing(true)
       const token = localStorage.getItem('token')
       if (!token) throw new Error('Authentication required')
       const headers = { authorization: `Bearer ${token}` }
-      const resp = await axios.post('https://book-store-fullstack-1-0vro.onrender.com/api/v1/place-order', null, { headers })
+
+      const resp = await axios.post(
+        'https://book-store-fullstack-1-0vro.onrender.com/api/v1/place-order',
+        { paymentMethod: 'COD' },
+        { headers }
+      )
+
       console.log('Order placed:', resp.data)
-      
+
       // Show success message
       alert(resp.data.message || 'Order placed successfully')
-      
+
       // Clear local cart state immediately
       setBooks([])
-      
+
       // Refresh cart from server to ensure sync
       await fetchCart()
-      
+
       // Notify other parts of the app
       window.dispatchEvent(new Event('cartChanged'))
     } catch (err) {
@@ -89,6 +101,121 @@ const Cart = () => {
       alert(err.response?.data?.message || err.message)
     } finally {
       setPlacing(false)
+    }
+  }
+
+  // Load Razorpay Checkout SDK
+  const loadRazorpay = () => {
+    return new Promise((resolve) => {
+      if (window.Razorpay) {
+        resolve(true)
+        return
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+
+      script.onload = () => resolve(true)
+      script.onerror = () => resolve(false)
+
+      document.body.appendChild(script)
+    })
+  }
+
+  // Online payment
+  const handleOnlinePayment = async () => {
+    if (books.length === 0) {
+      alert('Your cart is empty!')
+      return
+    }
+
+    if (paying || placing) return
+
+    try {
+      setPaying(true)
+
+      const token = localStorage.getItem('token')
+      if (!token) throw new Error('Authentication required')
+
+      const headers = { authorization: `Bearer ${token}` }
+
+      const loaded = await loadRazorpay()
+
+      if (!loaded) {
+        throw new Error('Unable to load Razorpay Checkout')
+      }
+
+      // Create Razorpay order
+      const resp = await axios.post(
+        'https://book-store-fullstack-1-0vro.onrender.com/api/payment/create-order',
+        {},
+        { headers }
+      )
+
+      const { key, orderId, amount, currency } = resp.data
+
+      // Razorpay Checkout configuration
+      const options = {
+        key: key,
+        amount: amount,
+        currency: currency,
+        name: 'Book Store',
+        description: 'Book Purchase',
+        order_id: orderId,
+
+        // Verify payment after successful checkout
+        handler: async function (response) {
+          try {
+            const verification = await axios.post(
+              'https://book-store-fullstack-1-0vro.onrender.com/api/payment/verify-payment',
+              {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+              },
+              { headers }
+            )
+
+            alert(verification.data.message || 'Payment successful!')
+
+            await fetchCart()
+
+            window.dispatchEvent(new Event('cartChanged'))
+
+          } catch (err) {
+            console.error('Payment verification error:', err)
+
+            alert(
+              'Payment confirmation could not be completed. Please check your payment status before paying again.'
+            )
+          } finally {
+            setPaying(false)
+          }
+        },
+
+        modal: {
+          ondismiss: function () {
+            setPaying(false)
+          }
+        },
+
+        theme: {
+          color: '#16a34a'
+        }
+      }
+
+      const razorpay = new window.Razorpay(options)
+
+      razorpay.on('payment.failed', function (response) {
+        alert(response.error.description || 'Payment failed')
+      })
+
+      razorpay.open()
+
+    } catch (err) {
+      console.error('Online payment error:', err)
+      alert(err.response?.data?.message || err.message)
+      setPaying(false)
     }
   }
 
@@ -114,7 +241,7 @@ const Cart = () => {
                 <p className='text-white font-semibold mt-2'>₹ {b.price}</p>
                 <div className='mt-3 flex gap-2'>
                   <button onClick={() => navigate(`/view-book-detalis/${b._id}`)} className='px-3 py-1 bg-yellow-500 hover:bg-yellow-600 rounded text-black flex-1 transition'>View</button>
-                  <button onClick={() => handleRemoveFromCart(b._id)} className='px-3 py-1 bg-red-600 hover:bg-red-700 rounded text-white flex-1 transition'>Remove</button>
+                  <button onClick={() => handleRemoveFromCart(b._id)} disabled={paying || placing} className='px-3 py-1 bg-red-600 hover:bg-red-700 rounded text-white flex-1 transition'>Remove</button>
                 </div>
               </div>
             ))}
@@ -132,13 +259,25 @@ const Cart = () => {
                 <p className='text-3xl font-bold text-yellow-500'>₹ {totalPrice}</p>
               </div>
             </div>
-            <button 
-              onClick={handlePlaceOrder} 
-              disabled={placing}
+
+            {/* Cash on Delivery */}
+            <button
+              onClick={handlePlaceOrder}
+              disabled={placing || paying}
               className='w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
             >
-              {placing ? 'Placing Order...' : 'Place your order'}
+              {placing ? 'Placing Order...' : 'Cash on Delivery'}
             </button>
+
+            {/* Online Payment */}
+            <button
+              onClick={handleOnlinePayment}
+              disabled={paying || placing}
+              className='w-full mt-3 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+            >
+              {paying ? 'Processing Payment...' : 'Pay Online'}
+            </button>
+
           </div>
         </>
       )}
