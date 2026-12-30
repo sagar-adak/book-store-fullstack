@@ -426,19 +426,21 @@ The application demonstrates the core workflows of an AI-integrated e-commerce s
 
 The current implementation has not undergone a formal security audit or production load testing.
 
-## Roadmap
+## Engineering Roadmap
 
-| Phase | Engineering Focus |
-|---|---|
-| P1 | Authentication security and authorization hardening |
-| P2 | Centralized request validation and error handling |
-| P3 | Payment webhooks, reconciliation, and failure recovery |
-| P4 | Automated API and integration testing |
-| P5 | Docker-based development and CI/CD pipelines |
-| P6 | Structured AI responses and catalog validation |
-| P7 | Rate limiting, structured logging, and operational monitoring |
+The following phases outline planned improvements to the application's security, reliability, maintainability, and operational readiness.
 
-This repository is a full-stack engineering portfolio project, rather than a production-certified commerce platform.
+| Phase | Engineering Focus | Status |
+|---|---|---|
+| P1 | Authentication security and authorization hardening | Planned |
+| P2 | Centralized request validation and error handling | Planned |
+| P3 | Payment webhooks, reconciliation, and failure recovery | Planned |
+| P4 | Automated API and integration testing | Planned |
+| P5 | Docker-based development and CI/CD pipelines | Planned |
+| P6 | Structured AI responses and catalog validation | Planned |
+| P7 | Rate limiting, structured logging, and operational monitoring | Planned |
+
+The current implementation delivers the core e-commerce workflows. The roadmap tracks future engineering improvements toward production readiness.
 
 ## Author
 
